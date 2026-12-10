@@ -1,0 +1,9 @@
+# Solo se publican index.html y la carpeta fotos/.
+# Las fotos sueltas de esta carpeta (los originales con nombre largo) no se suben.
+/*.jpeg
+/*.jpg
+/*.png
+.claude/
+.vscode/
+desktop.ini
+Thumbs.db

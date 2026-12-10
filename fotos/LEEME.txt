@@ -1,11 +1,20 @@
-Pon aquí las fotos con estos nombres exactos (en minúscula, formato .jpg):
+Fotos del calendario (copias exactas de las originales, solo con otro nombre).
 
-navi.jpg       -> día 16, foto de Navi
-recuerdo1.jpg  -> día 23, "Donde empezó todo"
-recuerdo2.jpg  -> día 23, "Mi foto favorita de ti"
-recuerdo3.jpg  -> día 23, "Ese día que no paramos de reír"
-recuerdo4.jpg  -> día 23, "Y los que nos faltan"
-nosotros.jpg   -> día 24, foto de los dos
+portada.jpg          -> portada: Sara, Navi y tú bajo el árbol de luces
+navi-santa.jpg       -> día 16: Navi con traje de Santa
+navi-sara.jpg        -> día 16: Sara abrazando a Navi en el parque
+cumple.jpg           -> día 17: postre con la vela del 6
+concierto.jpg        -> día 18: Sara en el concierto
+sara.jpg             -> día 19: la foto linda de Sara
+taekwondo.jpg        -> día 20: ustedes con el uniforme de taekwondo
+competencia.jpg      -> día 20: primera competencia nacional
+avatar-alviery.jpg   -> día 21 (historia clínica) y firma del día 24 (recorte de tu cara)
+psicologa-navi.jpg   -> día 21: Navi encima de Sara con el uniforme de la facultad
+cine.jpg             -> día 22: cine del cumpleaños
+juntos.jpg           -> día 23
+gala.jpg             -> día 23
+fiesta.jpg           -> día 23
+anillo.jpg           -> día 24: anillo de promesa del séptimo aniversario
 
-Si falta alguna foto, la página simplemente no la muestra.
-Los textos debajo de cada foto se cambian en index.html (busca "figcaption").
+Para cambiar una foto, reemplaza el archivo por otro con el mismo nombre.
+Los textos debajo de cada foto se cambian en index.html: busca foto('nombre.jpg', 'texto', ...).

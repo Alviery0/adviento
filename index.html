@@ -150,10 +150,33 @@
   .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b0527a; }
 
   /* Piezas de contenido */
-  .foto { display: block; width: 100%; border-radius: 16px; margin: 0 0 12px; border: 5px solid #fff; box-shadow: 0 4px 14px rgba(91,74,107,.2); }
-  .galeria { display: grid; gap: 14px; }
-  .galeria figure { margin: 0; }
-  .galeria figcaption { text-align: center; font-weight: 700; color: var(--ink-soft); margin-top: -4px; }
+  .polaroid {
+    position: relative; margin: 14px auto 18px; max-width: 92%;
+    background: #fff; padding: 10px 10px 4px; border-radius: 6px;
+    box-shadow: 0 6px 18px rgba(91,74,107,.22);
+    transform: rotate(var(--giro, 0deg));
+  }
+  .polaroid::before {  /* cinta washi */
+    content: ''; position: absolute; top: -10px; left: 50%; width: 76px; height: 20px;
+    transform: translateX(-50%) rotate(-4deg); border-radius: 2px;
+    background: repeating-linear-gradient(90deg, rgba(247,168,196,.8) 0 8px, rgba(255,255,255,.7) 8px 12px);
+  }
+  .polaroid img { display: block; width: 100%; border-radius: 3px; }
+  .polaroid figcaption {
+    font-family: 'Mountains of Christmas', cursive; font-size: 1.3rem; line-height: 1.15;
+    color: #b0527a; text-align: center; padding: 8px 4px 4px;
+  }
+  .galeria { display: grid; gap: 4px; }
+  .portada { max-width: 200px; margin: 18px auto 4px; animation: balanceo 6s ease-in-out infinite; }
+  .portada-wrap { position: relative; }
+  .portada-wrap .pegatina { position: absolute; font-size: 1.9rem; animation: flotar 4s ease-in-out infinite; }
+  @keyframes balanceo { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(2deg); } }
+  @keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .avatar {
+    width: 58px; height: 58px; border-radius: 50%; object-fit: cover; vertical-align: middle;
+    border: 3px solid var(--rose); margin-right: 8px; box-shadow: 0 2px 6px rgba(91,74,107,.25);
+  }
+  .informe .avatar { display: block; margin: 0 auto 6px; }
   .cupon {
     margin: 4px 0 14px; padding: 16px; text-align: center; border-radius: 16px;
     background: repeating-linear-gradient(45deg, #fff5f9, #fff5f9 12px, #fdeef4 12px, #fdeef4 24px);
@@ -183,7 +206,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .snow, .confetti { display: none; }
-    .gift.ready .pkg, dialog[open] { animation: none; }
+    .gift.ready .pkg, dialog[open], .portada, .pegatina { animation: none; }
   }
 </style>
 </head>
@@ -194,6 +217,15 @@
   <header>
     <div class="garland" aria-hidden="true">🎄🦄⭐🐶🎄</div>
     <h1>Calendario de Adviento de Sarita</h1>
+    <div class="portada-wrap">
+      <span class="pegatina" style="left:6%;top:18%" aria-hidden="true">🦄</span>
+      <span class="pegatina" style="right:8%;top:8%;animation-delay:-1.5s" aria-hidden="true">❄️</span>
+      <span class="pegatina" style="right:4%;bottom:14%;animation-delay:-2.5s" aria-hidden="true">🎀</span>
+      <figure class="polaroid portada">
+        <img src="fotos/portada.jpg" alt="Sara, Navi y su amorcito bajo un árbol de luces navideñas" onerror="this.parentNode.remove()">
+        <figcaption>Nuestra Navidad 🎄</figcaption>
+      </figure>
+    </div>
     <p class="sub">Nueve regalitos, uno por día, del 16 al 24 de diciembre. Nada de espiar, pastelito.</p>
   </header>
 
@@ -232,17 +264,20 @@ const CLAVE_VISTA_PREVIA = 'tuamorcito';  // abre la página con ?vista=tuamorci
 // Pega aquí el enlace de tu playlist (Spotify / YouTube). Si lo dejas vacío no aparece el botón.
 const PLAYLIST_URL = '';
 
-// Las fotos van en la carpeta "fotos" con estos nombres exactos.
+// Las fotos van en la carpeta "fotos". foto(archivo, texto debajo, inclinación en grados).
 // Si una foto no existe, simplemente no se muestra.
-const foto = (archivo, alt) =>
-  `<img class="foto" src="fotos/${archivo}" alt="${alt}" onerror="this.remove()">`;
+const foto = (archivo, pie = '', giro = 0) =>
+  `<figure class="polaroid" style="--giro:${giro}deg">` +
+  `<img src="fotos/${archivo}" alt="${pie}" onerror="this.parentNode.remove()">` +
+  (pie ? `<figcaption>${pie}</figcaption>` : '') + `</figure>`;
+const avatar = `<img class="avatar" src="fotos/avatar-alviery.jpg" alt="" onerror="this.remove()">`;
 
 const REGALOS = [
   {
     dia: 16, icono: '🐶', color: '#f7a8c4', cinta: '#fff',
     titulo: 'Una carta de Navi',
     html: `
-      ${foto('navi.jpg', 'Navi')}
+      ${foto('navi-santa.jpg', 'Santa Navi reportándose 🎅', -2)}
       <div class="carta">
         <p>¡Guau, mami! 🐾</p>
         <p>Soy yo, Navi. Me pidieron que te entregara el primer regalo porque soy la más bonita de la casa (después de ti).</p>
@@ -250,6 +285,7 @@ const REGALOS = [
         <p>Desde hoy y hasta el 24 vas a tener un regalito cada día. Yo ya sé qué son todos, pero no pienso ladrar ni una pista.</p>
       </div>
       <p class="firma">Con lamiditas, Navi 🐶🎀</p>
+      ${foto('navi-sara.jpg', 'Mi humana favorita', 2)}
       <div class="cupon">
         <div class="t">Vale por</div>
         <div class="v">Un paseo largo con Navi y tu amorcito</div>
@@ -266,13 +302,15 @@ const REGALOS = [
         <div class="v">Una tarde horneando galletas de Navidad juntos</div>
         <div class="c">Yo llevo todos los ingredientes, tú pones la magia. Yo lavo los platos.</div>
       </div>
-      <p>Advertencia: es muy probable que me coma la mitad de la masa antes de que llegue al horno.</p>`
+      <p>Advertencia: es muy probable que me coma la mitad de la masa antes de que llegue al horno.</p>
+      ${foto('cumple.jpg', 'Los postres saben mejor contigo', -2)}`
   },
   {
     dia: 18, icono: '🎤', color: '#c9b6f2', cinta: '#fdeef4',
     titulo: 'Navidad con tus idols',
     html: `
       <p>Ni Twice, ni Stray Kids, ni Ateez pudieron venir a cantarte en persona (les escribí, me dejaron en visto), así que te armé esto:</p>
+      ${foto('concierto.jpg', 'La fan más bonita del estadio', 2)}
       <ul class="lista">
         <li><b>TWICE</b> · Merry &amp; Happy</li>
         <li><b>TWICE</b> · What is Love?</li>
@@ -294,12 +332,14 @@ const REGALOS = [
       <div class="fisico">🦄 ¡Te ganaste un regalo unicornioso!
         <span>Tu amorcito te lo entrega hoy en persona. Es suavecito, eso es lo único que voy a decir.</span>
       </div>
-      <p>Dato comprobado: los unicornios sí existen, yo salgo con uno.</p>`
+      <p>Dato comprobado: los unicornios sí existen, yo salgo con uno.</p>
+      ${foto('sara.jpg', 'Prueba de que los unicornios existen 🦄', -2)}`
   },
   {
     dia: 20, icono: '🥋', color: '#9ec5f0', cinta: '#3f6fb5',
     titulo: 'Ascenso de cinturón',
     html: `
+      ${foto('taekwondo.jpg', 'Compañeros de dojang', -2)}
       <div class="informe">
         <h3>Diploma oficial</h3>
         <p style="text-align:center;margin:0">Se certifica que <b>Sarita</b>, cinturón azul de taekwondo, es además</p>
@@ -310,7 +350,8 @@ const REGALOS = [
         <div class="t">Vale por</div>
         <div class="v">Un masaje completo después de entrenar</div>
         <div class="c">Canjeable el día que más te duelan las piernas. Sin fecha de vencimiento.</div>
-      </div>`
+      </div>
+      ${foto('competencia.jpg', 'Nuestra primera competencia nacional', 2)}`
   },
   {
     dia: 21, icono: '🧠', color: '#f5b8cf', cinta: '#c9b6f2',
@@ -318,6 +359,7 @@ const REGALOS = [
     html: `
       <div class="informe">
         <h3>Historia clínica N.º 05-04-2019</h3>
+        ${avatar}
         <dl>
           <dt>Paciente</dt><dd>Tu amorcito.</dd>
           <dt>Motivo de consulta</dt><dd>No puede dejar de pensar en una tal Sarita.</dd>
@@ -327,6 +369,7 @@ const REGALOS = [
           <dt>Pronóstico</dt><dd>Incurable. El paciente manifiesta que no quiere curarse.</dd>
         </dl>
       </div>
+      ${foto('psicologa-navi.jpg', 'La futura psicóloga y su asistente', -2)}
       <div class="fisico">📚 ¡Hoy hay regalo de verdad para la futura psicóloga!
         <span>Tu amorcito te lo entrega hoy en persona.</span>
       </div>`
@@ -341,7 +384,8 @@ const REGALOS = [
         <div class="v">Cena hecha por mí + película navideña con chocolate caliente</div>
         <div class="c">Tú eliges la película y la cobija. Prohibido entrar a la cocina a corregirme.</div>
       </div>
-      <p>No prometo estrellas Michelin, pero sí mucho cariño y que no se queme nada (importante).</p>`
+      <p>No prometo estrellas Michelin, pero sí mucho cariño y que no se queme nada (importante).</p>
+      ${foto('cine.jpg', 'Con esa risa vale la pena cualquier película', 2)}`
   },
   {
     dia: 23, icono: '🔮', color: '#d9c8f7', cinta: '#e9c46a',
@@ -349,10 +393,9 @@ const REGALOS = [
     html: `
       <p>Si agitas esta bola de nieve, lo que cae no es nieve: son recuerdos contigo, cielo.</p>
       <div class="galeria">
-        <figure>${foto('recuerdo1.jpg', 'Recuerdo 1')}<figcaption>Donde empezó todo</figcaption></figure>
-        <figure>${foto('recuerdo2.jpg', 'Recuerdo 2')}<figcaption>Mi foto favorita de ti</figcaption></figure>
-        <figure>${foto('recuerdo3.jpg', 'Recuerdo 3')}<figcaption>Ese día que no paramos de reír</figcaption></figure>
-        <figure>${foto('recuerdo4.jpg', 'Recuerdo 4')}<figcaption>Y los que nos faltan</figcaption></figure>
+        ${foto('juntos.jpg', 'Tú y yo, siempre', -2)}
+        ${foto('gala.jpg', 'La pareja más elegante', 2)}
+        ${foto('fiesta.jpg', 'Y las fiestas que nos faltan', -1)}
       </div>
       <p style="margin-top:14px">Mañana es el último regalo. Se abre a las <b>6:00 p. m.</b>, así que paciencia, bebé.</p>`
   },
@@ -360,7 +403,7 @@ const REGALOS = [
     dia: 24, icono: '🎄', color: '#f2d680', cinta: '#e58a9b',
     titulo: 'Feliz Navidad, mi amor',
     html: `
-      ${foto('nosotros.jpg', 'Nosotros')}
+      ${foto('anillo.jpg', 'Séptimo aniversario: mi promesa contigo 💍', -2)}
       <div class="contador" id="contador24"></div>
       <div class="carta">
         <p>Sarita, mi amor:</p>
@@ -368,7 +411,7 @@ const REGALOS = [
         <p>Gracias por todos estos años, por cada Navidad juntos y por dejarme ser parte de tu vida. Mi mejor regalo sigues siendo tú.</p>
         <p>Te amo, pastelito.</p>
       </div>
-      <p class="firma">Tu amorcito 💝</p>
+      <p class="firma">${avatar}Tu amorcito 💝</p>
       <div class="fisico">🎁 ¡Falta el regalo más grande!
         <span>Búscame, que te lo quiero dar con un abrazo.</span>
       </div>`
