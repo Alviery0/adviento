@@ -289,20 +289,21 @@ const REGALOS = [
       <div class="cupon">
         <div class="t">Vale por</div>
         <div class="v">Un paseo largo con Navi y tu amorcito</div>
-        <div class="c">Incluye helado para las humanas y premio para la perrita.</div>
+        <div class="c">Incluye abrazos para la humana y mimos para la perrita.</div>
+      </div>
+      <div class="fisico">🐾 ¡Navi también te dejó un regalito de verdad!
+        <span>Es pequeñito y tiene un poquito de mí. (Se lo encargué a tu amorcito porque yo no tengo manos.)</span>
       </div>`
   },
   {
     dia: 17, icono: '🍪', color: '#f3d2a6', cinta: '#e58a9b',
-    titulo: 'Tarde de repostería navideña',
+    titulo: 'Para mi repostera favorita',
     html: `
       <p>Pastelito, hoy el regalo es para la mejor repostera que conozco.</p>
-      <div class="cupon">
-        <div class="t">Vale por</div>
-        <div class="v">Una tarde horneando galletas de Navidad juntos</div>
-        <div class="c">Yo llevo todos los ingredientes, tú pones la magia. Yo lavo los platos.</div>
+      <div class="fisico">🧁 ¡Hoy hay regalo de verdad!
+        <span>Algo para la cocina de la mejor repostera… y una ayudita extra para tus próximas creaciones. Tu amorcito te lo entrega hoy.</span>
       </div>
-      <p>Advertencia: es muy probable que me coma la mitad de la masa antes de que llegue al horno.</p>
+      <p>Como juez oficial de postres, exijo probar lo primero que hagas.</p>
       ${foto('cumple.jpg', 'Los postres saben mejor contigo', -2)}`
   },
   {
@@ -321,7 +322,7 @@ const REGALOS = [
       </ul>
       ${PLAYLIST_URL ? `<p style="text-align:center"><a class="link" href="${PLAYLIST_URL}" target="_blank" rel="noopener">▶ Abrir la playlist</a></p>` : ''}
       <div class="fisico">🎁 ¡Y hoy también hay regalo de verdad!
-        <span>Algo de tus grupos favoritos. Tu amorcito te lo entrega hoy en persona.</span>
+        <span>Algo sencillito, pero hecho con mucho cariño para la fan número uno. Tu amorcito te lo entrega hoy.</span>
       </div>`
   },
   {
@@ -329,8 +330,8 @@ const REGALOS = [
     titulo: 'Entrega mágica',
     html: `
       <p>Un unicornio pasó volando por el Polo Norte, se robó un regalo del trineo de Santa y me lo dejó a mí para que te lo diera.</p>
-      <div class="fisico">🦄 ¡Te ganaste un regalo unicornioso!
-        <span>Tu amorcito te lo entrega hoy en persona. Es suavecito, eso es lo único que voy a decir.</span>
+      <div class="fisico">🦄 ¡Te ganaste un regalo mágico!
+        <span>Es pequeñito y dan ganas de abrazarlo, eso es lo único que voy a decir.</span>
       </div>
       <p>Dato comprobado: los unicornios sí existen, yo salgo con uno.</p>
       ${foto('sara.jpg', 'Prueba de que los unicornios existen 🦄', -2)}`
@@ -350,6 +351,9 @@ const REGALOS = [
         <div class="t">Vale por</div>
         <div class="v">Un masaje completo después de entrenar</div>
         <div class="c">Canjeable el día que más te duelan las piernas. Sin fecha de vencimiento.</div>
+      </div>
+      <div class="fisico">🏅 ¡Hoy hay regalo de verdad!
+        <span>Para una campeona como tú, algo que va perfecto con todos tus logros. Tu amorcito te lo entrega hoy.</span>
       </div>
       ${foto('competencia.jpg', 'Nuestra primera competencia nacional', 2)}`
   },
@@ -371,20 +375,19 @@ const REGALOS = [
       </div>
       ${foto('psicologa-navi.jpg', 'La futura psicóloga y su asistente', -2)}
       <div class="fisico">📚 ¡Hoy hay regalo de verdad para la futura psicóloga!
-        <span>Tu amorcito te lo entrega hoy en persona.</span>
+        <span>Te va a acompañar todo el próximo año. Tu amorcito te lo entrega hoy.</span>
       </div>`
   },
   {
     dia: 22, icono: '☕', color: '#a8dcc9', cinta: '#fff',
-    titulo: 'Esta noche cocino yo',
+    titulo: 'Noche de película',
     html: `
-      <p>Amor, tú siempre cocinas rico para todos. Hoy te toca sentarte, que el chef soy yo.</p>
+      <p>Hoy no hay que salir ni arreglarse: el plan es cobija, algo dulce y nosotros dos.</p>
       <div class="cupon">
         <div class="t">Vale por</div>
-        <div class="v">Cena hecha por mí + película navideña con chocolate caliente</div>
-        <div class="c">Tú eliges la película y la cobija. Prohibido entrar a la cocina a corregirme.</div>
+        <div class="v">Una noche de película juntos</div>
+        <div class="c">Tú eliges la película, yo pongo algo dulce para acompañarla.</div>
       </div>
-      <p>No prometo estrellas Michelin, pero sí mucho cariño y que no se queme nada (importante).</p>
       ${foto('cine.jpg', 'Con esa risa vale la pena cualquier película', 2)}`
   },
   {
@@ -396,6 +399,9 @@ const REGALOS = [
         ${foto('juntos.jpg', 'Tú y yo, siempre', -2)}
         ${foto('gala.jpg', 'La pareja más elegante', 2)}
         ${foto('fiesta.jpg', 'Y las fiestas que nos faltan', -1)}
+      </div>
+      <div class="fisico">💞 ¡Y hoy hay un recuerdito de los dos!
+        <span>Algo pequeñito para que nos tengas siempre cerca. Tu amorcito te lo entrega hoy.</span>
       </div>
       <p style="margin-top:14px">Mañana es el último regalo. Se abre a las <b>6:00 p. m.</b>, así que paciencia, bebé.</p>`
   },
@@ -413,7 +419,7 @@ const REGALOS = [
       </div>
       <p class="firma">${avatar}Tu amorcito 💝</p>
       <div class="fisico">🎁 ¡Falta el regalo más grande!
-        <span>Búscame, que te lo quiero dar con un abrazo.</span>
+        <span>Una pista: es algo que tú misma pediste 🤫. Búscame, que te lo quiero dar con un abrazo.</span>
       </div>`
   }
 ];
