@@ -201,12 +201,39 @@
   .contador { text-align: center; font-weight: 700; color: #b0527a; background: #fdeef4; border-radius: 14px; padding: 12px; margin-bottom: 14px; }
   a.link { color: #b0527a; font-weight: 700; }
 
+  /* Música */
+  .musica-btn {
+    position: fixed; right: 16px; bottom: 16px; z-index: 25;
+    width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer;
+    background: #d3729a; color: #fff; font-size: 1.6rem; line-height: 1;
+    box-shadow: 0 4px 0 #b0527a, 0 8px 18px rgba(91,74,107,.3);
+    display: grid; place-items: center; -webkit-tap-highlight-color: transparent;
+  }
+  .musica-btn[hidden] { display: none; }
+  .musica-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b0527a; }
+  .musica-btn.sonando { animation: latido 1.4s ease-in-out infinite; }
+  @keyframes latido { 50% { transform: scale(1.1); } }
+  .musica-panel {
+    position: fixed; right: 16px; bottom: 84px; z-index: 25;
+    width: min(300px, calc(100vw - 32px)); background: #fff; border-radius: 18px;
+    padding: 10px 10px 12px; box-shadow: 0 10px 30px rgba(91,74,107,.35);
+    transition: transform .3s, opacity .3s;
+  }
+  .musica-panel.oculto { transform: translateY(16px); opacity: 0; pointer-events: none; }
+  .musica-panel .cab { display: flex; justify-content: space-between; align-items: center; margin: 0 2px 8px; font-weight: 700; color: #b0527a; }
+  .musica-panel .cab button { border: 0; background: #fdeef4; color: #b0527a; font: inherit; font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  .video { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #2b2233; }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .cancion-dia { margin: 0 0 16px; padding: 10px; border-radius: 16px; background: #f6f1ff; border: 2px solid var(--lila); }
+  .cancion-dia .t { text-align: center; font-weight: 700; color: #8a6fd1; margin-bottom: 8px; }
+  .yt-error { text-align: center; font-size: .85rem; color: var(--ink-soft); margin: 8px 0 0; }
+
   .confetti { position: fixed; z-index: 40; pointer-events: none; font-size: 1.4rem; animation: boom 1.5s ease-out forwards; }
   @keyframes boom { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
 
   @media (prefers-reduced-motion: reduce) {
     .snow, .confetti { display: none; }
-    .gift.ready .pkg, dialog[open], .portada, .pegatina { animation: none; }
+    .gift.ready .pkg, dialog[open], .portada, .pegatina, .musica-btn.sonando { animation: none; }
   }
 </style>
 </head>
@@ -241,6 +268,12 @@
 
 <div class="toast" id="toast" role="status"></div>
 
+<div class="musica-panel oculto" id="musicaPanel" aria-hidden="true">
+  <div class="cab"><span>🎶 Música navideña</span><button id="musicaOcultar">Ocultar</button></div>
+  <div class="video"><div id="ytFondo"></div></div>
+</div>
+<button class="musica-btn" id="musicaBtn" hidden aria-label="Música de fondo">🎵</button>
+
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <div class="d-head">
     <div class="emoji" id="dlgEmoji"></div>
@@ -264,6 +297,18 @@ const CLAVE_VISTA_PREVIA = 'tuamorcito';  // abre la página con ?vista=tuamorci
 // Pega aquí el enlace de tu playlist (Spotify / YouTube). Si lo dejas vacío no aparece el botón.
 const PLAYLIST_URL = '';
 
+// ── MÚSICA (YouTube) ──────────────────────────────────────────
+// Música de fondo: pega entre las comillas el enlace de una playlist de YouTube,
+// por ejemplo 'https://www.youtube.com/playlist?list=PLxxxxxxxx'
+// Si lo dejas vacío, no aparece el botón 🎵.
+const MUSICA_FONDO = 'https://youtube.com/playlist?list=PLZ5skiUGnss4&si=UiEdJRn2FbbeI4Rq ';
+const MEZCLAR_FONDO = true;   // true = canciones en orden aleatorio, false = en el orden de la playlist
+
+// Canción de cada regalo: en cada día de abajo hay una línea  cancion: '',
+// Pega ahí el enlace de YouTube de la canción que suena al abrir ese regalo.
+// Para que empiece en un segundo específico, usa el enlace con &t=45s (o "Compartir → Empezar en").
+// Si la dejas vacía, ese día sigue sonando la música de fondo.
+
 // Las fotos van en la carpeta "fotos". foto(archivo, texto debajo, inclinación en grados).
 // Si una foto no existe, simplemente no se muestra.
 const foto = (archivo, pie = '', giro = 0) =>
@@ -276,6 +321,7 @@ const REGALOS = [
   {
     dia: 16, icono: '🐶', color: '#f7a8c4', cinta: '#fff',
     titulo: 'Una carta de Navi',
+    cancion: '',
     html: `
       ${foto('navi-santa.jpg', 'Santa Navi 🎅', -2)}
       <div class="carta">
@@ -298,6 +344,7 @@ const REGALOS = [
   {
     dia: 17, icono: '🍪', color: '#f3d2a6', cinta: '#e58a9b',
     titulo: 'Para mi repostera favorita',
+    cancion: '',
     html: `
       <p>Pastelito, hoy el regalo es para la mejor repostera que conozco.</p>
       <div class="fisico">🧁 ¡Hoy hay regalo de verdad!
@@ -309,6 +356,7 @@ const REGALOS = [
   {
     dia: 18, icono: '🎤', color: '#c9b6f2', cinta: '#fdeef4',
     titulo: 'Navidad con tus idols',
+    cancion: '',
     html: `
       <p>Ni Twice, ni Stray Kids, ni Ateez pudieron venir a cantarte en persona (les escribí pero me dejaron en visto jsdak), así que te armé esto:</p>
       ${foto('concierto.jpg', 'La army más bonita del concierto', 2)}
@@ -328,6 +376,7 @@ const REGALOS = [
   {
     dia: 19, icono: '🦄', color: '#bfe3f5', cinta: '#f7a8c4',
     titulo: 'Entrega mágica',
+    cancion: '',
     html: `
       <p>Un unicornio pasó volando por el Polo Norte, se robó un regalo del trineo de Santa y me lo dejó a mí para que te lo diera.</p>
       <div class="fisico">🦄 ¡Te ganaste un regalo mágico!
@@ -339,6 +388,7 @@ const REGALOS = [
   {
     dia: 20, icono: '🥋', color: '#9ec5f0', cinta: '#3f6fb5',
     titulo: 'Ascenso de cinturón',
+    cancion: '',
     html: `
       ${foto('taekwondo.jpg', '+50 medallas en una foto jsjs❤️', -2)}
       <div class="informe">
@@ -360,6 +410,7 @@ const REGALOS = [
   {
     dia: 21, icono: '🧠', color: '#f5b8cf', cinta: '#c9b6f2',
     titulo: 'Formulación psicológica',
+    cancion: '',
     html: `
       <div class="informe">
         <h3>Historia clínica N.º 05-04-2019</h3>
@@ -381,6 +432,7 @@ const REGALOS = [
   {
     dia: 22, icono: '☕', color: '#a8dcc9', cinta: '#fff',
     titulo: 'Noche de película',
+    cancion: '',
     html: `
       <p>Hoy no hay que salir ni arreglarse: el plan es cobija, algo dulce y nosotros dos.</p>
       <div class="cupon">
@@ -393,6 +445,7 @@ const REGALOS = [
   {
     dia: 23, icono: '🔮', color: '#d9c8f7', cinta: '#e9c46a',
     titulo: 'Nuestra bola de nieve',
+    cancion: '',
     html: `
       <p>Si agitas una bola de nieve, lo que cae no es nieve, son recuerdos contigo cielo.</p>
       <div class="galeria">
@@ -408,6 +461,7 @@ const REGALOS = [
   {
     dia: 24, icono: '🎄', color: '#f2d680', cinta: '#e58a9b',
     titulo: 'Feliz Navidad, mi amor',
+    cancion: '',
     html: `
       ${foto('anillo.jpg', 'Séptimo aniversario: mi promesa contigo 💍', -2)}
       <div class="contador" id="contador24"></div>
@@ -503,8 +557,10 @@ function mostrar(r) {
   if (c) c.textContent = `Llevamos ${tiempoJuntos()} juntos, y contando.`;
   $('dlg').showModal();
   $('dlg').scrollTop = 0;
+  cancionDelRegalo(r);
 }
 $('dlgClose').addEventListener('click', () => $('dlg').close());
+$('dlg').addEventListener('close', () => terminarCancionDelRegalo());
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
 
 let tAviso;
@@ -580,6 +636,126 @@ function estado() {
     cont.appendChild(s);
   }
 })();
+
+/* ── Música con YouTube ─────────────────────────────────────── */
+function ytVideo(url) {
+  const s = String(url || '').trim();
+  const m = s.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/) || s.match(/^([\w-]{11})$/);
+  return m ? m[1] : null;
+}
+function ytLista(url) {
+  const s = String(url || '').trim();
+  const m = s.match(/[?&]list=([\w-]+)/) || s.match(/^((?:PL|OL|RD|UU|FL|LL)[\w-]+)$/);
+  return m ? m[1] : null;
+}
+function ytInicio(url) {
+  const m = String(url || '').match(/[?&#]t=(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?/);
+  return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
+}
+
+const LISTA_FONDO = ytLista(MUSICA_FONDO);
+const HAY_CANCIONES = REGALOS.some(r => ytVideo(r.cancion));
+let ytListo = null;
+function cargarYT() {
+  if (!ytListo) ytListo = new Promise(ok => {
+    if (window.YT && YT.Player) return ok();
+    window.onYouTubeIframeAPIReady = ok;
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(s);
+  });
+  return ytListo;
+}
+if (LISTA_FONDO || HAY_CANCIONES) cargarYT();
+
+const SONANDO = 1;
+let fondo = null, fondoSonando = false, fondoPausadoPorRegalo = false, regalo = null;
+
+function marcarBoton() { $('musicaBtn').classList.toggle('sonando', fondoSonando); }
+
+let fondoMezclado = false, fondoErrores = 0;
+function crearFondo() {
+  fondo = new YT.Player('ytFondo', {
+    width: '100%', height: '100%',
+    playerVars: { playsinline: 1, rel: 0 },
+    events: {
+      onReady: e => {
+        e.target.loadPlaylist({ list: LISTA_FONDO, listType: 'playlist', index: 0 });
+        e.target.setLoop(true);
+      },
+      onStateChange: e => {
+        const p = e.target;
+        if (MEZCLAR_FONDO && !fondoMezclado && p.getPlaylist && p.getPlaylist()) {
+          fondoMezclado = true; p.setShuffle(true); p.playVideoAt(0);
+        }
+        if (e.data === SONANDO) fondoErrores = 0;
+        fondoSonando = e.data === SONANDO; marcarBoton();
+      },
+      onError: e => {
+        // Si una canción no se deja reproducir fuera de YouTube, pasa a la siguiente.
+        const total = (e.target.getPlaylist && e.target.getPlaylist() || []).length;
+        if (++fondoErrores <= Math.max(total, 1)) setTimeout(() => e.target.nextVideo(), 400);
+      }
+    }
+  });
+}
+
+function mostrarPanel(ver) {
+  $('musicaPanel').classList.toggle('oculto', !ver);
+  $('musicaPanel').setAttribute('aria-hidden', String(!ver));
+}
+
+if (LISTA_FONDO) {
+  $('musicaBtn').hidden = false;
+  $('musicaBtn').addEventListener('click', () => {
+    const visible = !$('musicaPanel').classList.contains('oculto');
+    if (visible) { mostrarPanel(false); return; }
+    mostrarPanel(true);
+    if (!fondo) cargarYT().then(crearFondo);
+    else if (!fondoSonando && fondo.playVideo) fondo.playVideo();
+  });
+  $('musicaOcultar').addEventListener('click', () => mostrarPanel(false));
+}
+
+function cancionDelRegalo(r) {
+  const id = ytVideo(r.cancion);
+  if (!id) return;
+  const caja = document.createElement('div');
+  caja.className = 'cancion-dia';
+  caja.innerHTML = '<div class="t">🎶 La canción de hoy</div><div class="video"><div id="ytRegalo"></div></div>';
+  $('dlgBody').prepend(caja);
+  if (fondo && fondoSonando && fondo.pauseVideo) { fondo.pauseVideo(); fondoPausadoPorRegalo = true; }
+  cargarYT().then(() => {
+    if (!document.getElementById('ytRegalo')) return;   // ya cerró el regalo
+    regalo = new YT.Player('ytRegalo', {
+      width: '100%', height: '100%', videoId: id,
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0, start: ytInicio(r.cancion) },
+      events: {
+        onReady: e => e.target.playVideo(),
+        onStateChange: e => {
+          if (e.data === 0) reanudarFondo();   // 0 = terminó la canción del regalo
+          if (e.data === SONANDO && fondo && fondoSonando && fondo.pauseVideo) { fondo.pauseVideo(); fondoPausadoPorRegalo = true; }
+        },
+        onError: () => {
+          const p = document.createElement('p');
+          p.className = 'yt-error';
+          p.innerHTML = `Esta canción no se deja reproducir aquí 😢 <a class="link" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Ábrela en YouTube</a>`;
+          caja.appendChild(p);
+        }
+      }
+    });
+  });
+}
+
+function reanudarFondo() {
+  if (fondoPausadoPorRegalo && fondo && fondo.playVideo) fondo.playVideo();
+  fondoPausadoPorRegalo = false;
+}
+
+function terminarCancionDelRegalo() {
+  if (regalo) { try { regalo.destroy(); } catch (e) {} regalo = null; }
+  reanudarFondo();
+}
 
 $('juntos').textContent = `Juntos desde el 5 de abril de 2019: ${tiempoJuntos()}.`;
 estado();
