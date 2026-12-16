@@ -603,7 +603,7 @@ function tocar(r, boton) {
 }
 
 /* ── Preguntas antes de abrir ─────────────────────────────── */
-const ESPERA_HORAS = 4;   // horas de espera después de equivocarse
+const ESPERA_MINUTOS = 15;   // minutos de espera después de equivocarse (ej: 15, 30, 60, 240)
 let resueltas = [], esperas = {};
 try {
   resueltas = JSON.parse(localStorage.getItem('adviento-resueltas') || '[]');
@@ -650,8 +650,8 @@ function preguntar(r, boton) {
         quizAccion = () => abrir(r, boton);
       } else {
         b.classList.add('mal');
-        esperas[r.dia] = Date.now() + ESPERA_HORAS * 3600000; guardarPreguntas();
-        $('quizMsg').textContent = `Mal, mal, mal, amorcito 🙈 Inténtalo más tarde (en ${ESPERA_HORAS} horas).`;
+        esperas[r.dia] = Date.now() + ESPERA_MINUTOS * 60000; guardarPreguntas();
+        $('quizMsg').textContent = `Mal, mal, mal, amorcito 🙈 Inténtalo más tarde (en ${faltaTexto(ESPERA_MINUTOS * 60000)}).`;
       }
     });
     cont.appendChild(b);
