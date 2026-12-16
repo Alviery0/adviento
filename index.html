@@ -201,6 +201,14 @@
   .contador { text-align: center; font-weight: 700; color: #b0527a; background: #fdeef4; border-radius: 14px; padding: 12px; margin-bottom: 14px; }
   a.link { color: #b0527a; font-weight: 700; }
 
+  /* Modo pausa */
+  .pausa {
+    position: fixed; inset: 0; z-index: 100; background: linear-gradient(160deg, var(--bg1), var(--bg2));
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 16px;
+  }
+  .pausa img { max-width: 100%; max-height: 75vh; border-radius: 16px; box-shadow: 0 10px 30px rgba(91,74,107,.3); }
+  .pausa p { margin: 0; max-width: 30em; text-align: center; font-weight: 700; font-size: 1.1rem; color: #b0527a; }
+
   /* Preguntas */
   .quiz-pregunta { text-align: center; font-weight: 700; font-size: 1.1rem; }
   .quiz-opciones { display: grid; gap: 10px; margin-bottom: 12px; }
@@ -327,6 +335,12 @@ const ANIO = 2026;
 const HORA_ULTIMO_REGALO = 18;          // el 24 se abre a las 6 p. m. (pon 20 para las 8 p. m.)
 const ANIVERSARIO = new Date(2019, 3, 5); // 5 de abril de 2019
 const CLAVE_VISTA_PREVIA = 'tuamorcito';  // abre la página con ?vista=tuamorcito para ver todo
+
+// ── MODO PAUSA ────────────────────────────────────────────────
+// true  = en vez del calendario se muestra la imagen fotos/pausa.jpg (y el mensaje, si escribes uno).
+// false = calendario normal.
+const MODO_PAUSA = true;
+const MENSAJE_PAUSA = '';   // texto opcional debajo de la imagen; déjalo '' para no mostrar nada
 
 // Pega aquí el enlace de tu playlist (Spotify / YouTube). Si lo dejas vacío no aparece el botón.
 const PLAYLIST_URL = '';
@@ -880,6 +894,16 @@ function terminarCancionDelRegalo() {
 
 $('juntos').textContent = `Juntos desde el 5 de abril de 2019: ${tiempoJuntos()}.`;
 estado();
+
+if (MODO_PAUSA) {
+  const capa = document.createElement('div');
+  capa.className = 'pausa';
+  capa.innerHTML = '<img src="fotos/pausa.jpg" alt="">' + (MENSAJE_PAUSA ? '<p></p>' : '');
+  if (MENSAJE_PAUSA) capa.querySelector('p').textContent = MENSAJE_PAUSA;
+  document.body.appendChild(capa);
+  document.body.style.overflow = 'hidden';
+  const mb = $('musicaBtn'); if (mb) mb.hidden = true;
+}
 setInterval(estado, 1000);
 </script>
 </body>
