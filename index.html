@@ -604,16 +604,17 @@ function tocar(r, boton) {
 
 /* ── Preguntas antes de abrir ─────────────────────────────── */
 const ESPERA_MINUTOS = 15;   // minutos de espera después de equivocarse (ej: 15, 30, 60, 240)
+const REINICIO_ESPERAS = 1;   // súbele 1 (2, 3...) para borrar las esperas pendientes y que pueda intentar ya
 let resueltas = [], esperas = {};
 try {
   resueltas = JSON.parse(localStorage.getItem('adviento-resueltas') || '[]');
-  esperas = JSON.parse(localStorage.getItem('adviento-esperas') || '{}');
+  esperas = JSON.parse(localStorage.getItem('adviento-esperas-' + REINICIO_ESPERAS) || '{}');
 } catch (e) {}
 function guardarPreguntas() {
   if (PREVIA) return;
   try {
     localStorage.setItem('adviento-resueltas', JSON.stringify(resueltas));
-    localStorage.setItem('adviento-esperas', JSON.stringify(esperas));
+    localStorage.setItem('adviento-esperas-' + REINICIO_ESPERAS, JSON.stringify(esperas));
   } catch (e) {}
 }
 function faltaTexto(ms) {
