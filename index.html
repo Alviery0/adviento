@@ -345,6 +345,12 @@ const MENSAJE_PAUSA = 'asd';   // texto opcional debajo de la imagen; déjalo ''
 // Pega aquí el enlace de tu playlist (Spotify / YouTube). Si lo dejas vacío no aparece el botón.
 const PLAYLIST_URL = '';
 
+// ── MONITOREO ─────────────────────────────────────────────────
+// Avisos a tu celular: instala la app "ntfy" y suscríbete a este nombre de canal (déjalo '' para apagarlos).
+const AVISOS_NTFY = 'adviento-a4002fed-eda6-48f1-b08e-969ee95f609d';
+// Contador de visitas: crea tu cuenta gratis en goatcounter.com y pon aquí tu código (ej: 'sarita-adviento').
+const GOATCOUNTER = '';
+
 // ── MÚSICA (YouTube) ──────────────────────────────────────────
 // Música de fondo: pega entre las comillas el enlace de una playlist de YouTube,
 // por ejemplo 'https://www.youtube.com/playlist?list=PLxxxxxxxx'
@@ -541,6 +547,27 @@ const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const PREVIA = params.get('vista') === CLAVE_VISTA_PREVIA;
 
+/* ── Monitoreo: avisos al celular (ntfy) + contador de visitas (GoatCounter) ── */
+function dispositivo() {
+  const ua = navigator.userAgent;
+  const so = /Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iPhone' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'Mac' : 'Otro';
+  const nav = /SamsungBrowser/i.test(ua) ? 'Samsung Internet' : /GSA\//.test(ua) ? 'app de Google' : /Edg/i.test(ua) ? 'Edge' : /CriOS|Chrome/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : 'otro navegador';
+  return `${so} · ${nav}`;
+}
+function avisar(texto) {
+  if (PREVIA || !AVISOS_NTFY) return;
+  const hora = new Date().toLocaleTimeString('es-CO', { timeZone: 'America/Bogota', hour: 'numeric', minute: '2-digit' });
+  try {
+    fetch('https://ntfy.sh/' + AVISOS_NTFY, { method: 'POST', body: `${texto}\n📱 ${dispositivo()} · ${hora}`, headers: { Title: 'Calendario de Sarita' }, keepalive: true }).catch(() => {});
+  } catch (e) {}
+}
+if (!PREVIA && GOATCOUNTER) {
+  const s = document.createElement('script');
+  s.async = true; s.src = '//gc.zgo.at/count.js';
+  s.dataset.goatcounter = `https://${GOATCOUNTER}.goatcounter.com/count`;
+  document.head.appendChild(s);
+}
+
 // Colombia es UTC-5 todo el año: medianoche en Colombia = 05:00 UTC.
 function abreEn(dia) {
   const hora = dia === 24 ? HORA_ULTIMO_REGALO : 0;
@@ -644,6 +671,7 @@ function preguntar(r, boton) {
     b.addEventListener('click', () => {
       cont.querySelectorAll('button').forEach(x => x.disabled = true);
       if (op === r.pregunta.correcta) {
+        avisar(`✅ Acertó la pregunta del ${r.dia}`);
         b.classList.add('bien');
         resueltas.push(r.dia); guardarPreguntas();
         $('quizMsg').textContent = '¡Muy bien, pastelito! 🎉 Mira tu regalo del calendario.';
@@ -651,6 +679,7 @@ function preguntar(r, boton) {
         quizAccion = () => abrir(r, boton);
       } else {
         b.classList.add('mal');
+        avisar(`❌ Falló la pregunta del ${r.dia} (eligió "${op}")`);
         esperas[r.dia] = Date.now() + ESPERA_MINUTOS * 60000; guardarPreguntas();
         $('quizMsg').textContent = `Mal, mal, mal, amorcito 🙈 Inténtalo más tarde (en ${faltaTexto(ESPERA_MINUTOS * 60000)}).`;
       }
@@ -667,6 +696,7 @@ $('quizBoton').addEventListener('click', () => {
 function abrir(r, boton) {
   const primeraVez = !abiertos.includes(r.dia);
   if (primeraVez) { abiertos.push(r.dia); guardar(); confeti(boton); }
+  avisar(`🎁 Abrió el regalo del ${r.dia}${primeraVez ? ' (primera vez)' : ''}`);
   boton.className = 'gift opened';
   setTimeout(() => { mostrar(r); pintar(); estado(); }, primeraVez ? 550 : 0);
 }
@@ -895,6 +925,7 @@ function terminarCancionDelRegalo() {
 
 $('juntos').textContent = `Juntos desde el 5 de abril de 2019: ${tiempoJuntos()}.`;
 estado();
+avisar(MODO_PAUSA ? "👀 Entró al calendario (en pausa)" : "👀 Entró al calendario");
 
 if (MODO_PAUSA) {
   const capa = document.createElement('div');
