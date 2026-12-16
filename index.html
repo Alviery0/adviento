@@ -355,7 +355,7 @@ const REGALOS = [
   {
     dia: 16, icono: '🐶', color: '#f7a8c4', cinta: '#fff',
     titulo: 'Una carta de Navi',
-    cancion: 'https://www.youtube.com/watch?v=2rn-vMbFglI',
+    cancion: 'https://www.youtube.com/watch?v=2rn-vMbFglI', //cancion de up 
     pregunta: {
       texto: '¿Qué día de la semana nos hicimos novios?',
       opciones: ['Lunes', 'Miércoles', 'Viernes', 'Domingo'],
@@ -637,7 +637,7 @@ function preguntar(r, boton) {
       } else {
         b.classList.add('mal');
         esperas[r.dia] = Date.now() + ESPERA_HORAS * 3600000; guardarPreguntas();
-        $('quizMsg').textContent = `Mal, mal, mal, amorcito 🙈 Inténtalo más tardecito (en ${ESPERA_HORAS} horas).`;
+        $('quizMsg').textContent = `Mal, mal, mal, amorcito 🙈 Inténtalo más tarde (en ${ESPERA_HORAS} horas).`;
       }
     });
     cont.appendChild(b);
