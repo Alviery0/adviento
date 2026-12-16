@@ -201,6 +201,18 @@
   .contador { text-align: center; font-weight: 700; color: #b0527a; background: #fdeef4; border-radius: 14px; padding: 12px; margin-bottom: 14px; }
   a.link { color: #b0527a; font-weight: 700; }
 
+  /* Preguntas */
+  .quiz-pregunta { text-align: center; font-weight: 700; font-size: 1.1rem; }
+  .quiz-opciones { display: grid; gap: 10px; margin-bottom: 12px; }
+  .quiz-opciones button {
+    border: 2px solid var(--lila); background: #faf7ff; color: var(--ink); font: inherit; font-weight: 700;
+    padding: 12px; border-radius: 14px; cursor: pointer;
+  }
+  .quiz-opciones button:disabled { cursor: default; opacity: .6; }
+  .quiz-opciones button.bien { background: #e3f6ec; border-color: #6cc497; opacity: 1; }
+  .quiz-opciones button.mal { background: #fde8ec; border-color: var(--red); opacity: 1; }
+  .quiz-msg { text-align: center; font-weight: 700; color: #b0527a; min-height: 1.5em; }
+
   /* Música */
   .musica-btn {
     position: fixed; right: 16px; bottom: 16px; z-index: 25;
@@ -226,6 +238,14 @@
   .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .cancion-dia { margin: 0 0 16px; padding: 10px; border-radius: 16px; background: #f6f1ff; border: 2px solid var(--lila); }
   .cancion-dia .t { text-align: center; font-weight: 700; color: #8a6fd1; margin-bottom: 8px; }
+  .video-oculto { position: absolute; left: -9999px; top: 0; width: 200px; height: 120px; overflow: hidden; opacity: 0; pointer-events: none; }
+  .cancion-ctrl { display: flex; align-items: center; gap: 12px; }
+  .cancion-ctrl button {
+    flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer;
+    background: #8a6fd1; color: #fff; font-size: 1.3rem; box-shadow: 0 3px 0 #6b52b0;
+  }
+  .cancion-ctrl button.sonando { animation: latido 1.4s ease-in-out infinite; }
+  .cancion-ctrl span { font-weight: 700; font-size: .9rem; line-height: 1.3; }
   .yt-error { text-align: center; font-size: .85rem; color: var(--ink-soft); margin: 8px 0 0; }
 
   .confetti { position: fixed; z-index: 40; pointer-events: none; font-size: 1.4rem; animation: boom 1.5s ease-out forwards; }
@@ -284,6 +304,20 @@
   <div class="d-foot"><button class="btn" id="dlgClose">Cerrar 💝</button></div>
 </dialog>
 
+<dialog id="quiz" aria-labelledby="quizTitulo">
+  <div class="d-head">
+    <div class="emoji">❓</div>
+    <div class="day" id="quizDia"></div>
+    <h2 id="quizTitulo">Responde para abrir</h2>
+  </div>
+  <div class="d-body">
+    <p class="quiz-pregunta" id="quizPregunta"></p>
+    <div class="quiz-opciones" id="quizOpciones"></div>
+    <p class="quiz-msg" id="quizMsg" role="status"></p>
+  </div>
+  <div class="d-foot"><button class="btn" id="quizBoton">Cerrar</button></div>
+</dialog>
+
 <script>
 /* ============================================================
    ZONA EDITABLE — aquí cambias todo sin tocar el resto.
@@ -321,13 +355,18 @@ const REGALOS = [
   {
     dia: 16, icono: '🐶', color: '#f7a8c4', cinta: '#fff',
     titulo: 'Una carta de Navi',
-    cancion: '',
+    cancion: 'https://www.youtube.com/watch?v=2rn-vMbFglI',
+    pregunta: {
+      texto: '¿Qué día de la semana nos hicimos novios?',
+      opciones: ['Lunes', 'Miércoles', 'Viernes', 'Domingo'],
+      correcta: 'Viernes'
+    },
     html: `
       ${foto('navi-santa.jpg', 'Santa Navi 🎅', -2)}
       <div class="carta">
-        <p>¡Hola mami! 🐾</p>
-        <p>Soy yo, Navi. Me pidieron que te entregara el primer regalo porque soy la más bonita de la casa (después de ti).</p>
-        <p>Quiero que sepas que eres la mejor mamá del mundo: me das comida, me consientes y me dejas dormir contigo. A cambio yo te cuido y te lleno de pelitos blancos toda la ropa. Trato justo creo.</p>
+        <p>Hola mami 🐾</p>
+        <p>Soy yo Navi. Me pidieron que te entregara el primer regalo porque soy la más bonita de la casa (después de ti).</p>
+        <p>Quiero que sepas que eres la mejor mamá del mundo. Me das comida, me consientes y me dejas dormir contigo. A cambio yo te cuido y te lleno de pelitos blancos toda la ropa. Trato justo creo.</p>
         <p>Desde hoy y hasta el 24 vas a tener un regalito cada día. Yo ya sé qué son todos, pero no pienso ladrar ni una pista (jiji).</p>
       </div>
       <p class="firma">Con lamiditas, Navi 🐶🎀</p>
@@ -337,7 +376,7 @@ const REGALOS = [
         <div class="v">Un paseo largo con Navi y tu amorcito</div>
         <div class="c">Incluye heladito y mimos para Navi.</div>
       </div>
-      <div class="fisico">🐾 ¡Navi también te dejó un regalito de verdad!
+      <div class="fisico">🐾 Navi también te dejó un regalito de verdad!!
         <span>Es pequeñito y tiene un poquito de mí.</span>
       </div>`
   },
@@ -542,6 +581,75 @@ function tocar(r, boton) {
     aviso(`¡Todavía no, ${apodo}! 🙈 Este se abre el ${r.dia} de diciembre${horaTexto(r.dia)}.`);
     return;
   }
+  if (r.pregunta && !abiertos.includes(r.dia) && !resueltas.includes(r.dia)) {
+    preguntar(r, boton);
+    return;
+  }
+  abrir(r, boton);
+}
+
+/* ── Preguntas antes de abrir ─────────────────────────────── */
+const ESPERA_HORAS = 4;   // horas de espera después de equivocarse
+let resueltas = [], esperas = {};
+try {
+  resueltas = JSON.parse(localStorage.getItem('adviento-resueltas') || '[]');
+  esperas = JSON.parse(localStorage.getItem('adviento-esperas') || '{}');
+} catch (e) {}
+function guardarPreguntas() {
+  if (PREVIA) return;
+  try {
+    localStorage.setItem('adviento-resueltas', JSON.stringify(resueltas));
+    localStorage.setItem('adviento-esperas', JSON.stringify(esperas));
+  } catch (e) {}
+}
+function faltaTexto(ms) {
+  const min = Math.ceil(ms / 60000), h = Math.floor(min / 60), m = min % 60;
+  return h ? `${h} h${m ? ' ' + m + ' min' : ''}` : `${m} min`;
+}
+
+let quizAccion = null;
+function preguntar(r, boton) {
+  const espera = (esperas[r.dia] || 0) - Date.now();
+  if (espera > 0) {
+    const apodo = APODOS[Math.floor(Math.random() * APODOS.length)];
+    aviso(`Todavía no, ${apodo} 🙈 Podrás intentarlo de nuevo en ${faltaTexto(espera)}.`);
+    boton.classList.remove('shake'); void boton.offsetWidth; boton.classList.add('shake');
+    return;
+  }
+  $('quizDia').textContent = `${r.dia} de diciembre`;
+  $('quizPregunta').textContent = r.pregunta.texto;
+  $('quizMsg').textContent = '';
+  $('quizBoton').textContent = 'Cerrar';
+  quizAccion = null;
+  const cont = $('quizOpciones');
+  cont.innerHTML = '';
+  r.pregunta.opciones.forEach(op => {
+    const b = document.createElement('button');
+    b.textContent = op;
+    b.addEventListener('click', () => {
+      cont.querySelectorAll('button').forEach(x => x.disabled = true);
+      if (op === r.pregunta.correcta) {
+        b.classList.add('bien');
+        resueltas.push(r.dia); guardarPreguntas();
+        $('quizMsg').textContent = '¡Muy bien, pastelito! 🎉 Mira tu regalo del calendario.';
+        $('quizBoton').textContent = 'Abrir mi regalo 🎁';
+        quizAccion = () => abrir(r, boton);
+      } else {
+        b.classList.add('mal');
+        esperas[r.dia] = Date.now() + ESPERA_HORAS * 3600000; guardarPreguntas();
+        $('quizMsg').textContent = `Mal, mal, mal, amorcito 🙈 Inténtalo más tardecito (en ${ESPERA_HORAS} horas).`;
+      }
+    });
+    cont.appendChild(b);
+  });
+  $('quiz').showModal();
+}
+$('quizBoton').addEventListener('click', () => {
+  $('quiz').close();
+  if (quizAccion) { const a = quizAccion; quizAccion = null; a(); }
+});
+
+function abrir(r, boton) {
   const primeraVez = !abiertos.includes(r.dia);
   if (primeraVez) { abiertos.push(r.dia); guardar(); confeti(boton); }
   boton.className = 'gift opened';
@@ -722,8 +830,15 @@ function cancionDelRegalo(r) {
   if (!id) return;
   const caja = document.createElement('div');
   caja.className = 'cancion-dia';
-  caja.innerHTML = '<div class="t">🎶 La canción de hoy</div><div class="video"><div id="ytRegalo"></div></div>';
+  caja.innerHTML = '<div class="t">🎶 La canción de hoy</div>' +
+    '<div class="cancion-ctrl"><button id="cancionBtn" aria-label="Reproducir o pausar">▶</button><span id="cancionTitulo">Cargando…</span></div>' +
+    '<div class="video-oculto" aria-hidden="true"><div id="ytRegalo"></div></div>';
   $('dlgBody').prepend(caja);
+  const btn = caja.querySelector('#cancionBtn');
+  btn.addEventListener('click', () => {
+    if (!regalo || !regalo.getPlayerState) return;
+    if (regalo.getPlayerState() === SONANDO) regalo.pauseVideo(); else regalo.playVideo();
+  });
   if (fondo && fondoSonando && fondo.pauseVideo) { fondo.pauseVideo(); fondoPausadoPorRegalo = true; }
   cargarYT().then(() => {
     if (!document.getElementById('ytRegalo')) return;   // ya cerró el regalo
@@ -731,8 +846,14 @@ function cancionDelRegalo(r) {
       width: '100%', height: '100%', videoId: id,
       playerVars: { autoplay: 1, playsinline: 1, rel: 0, start: ytInicio(r.cancion) },
       events: {
-        onReady: e => e.target.playVideo(),
+        onReady: e => {
+          const t = caja.querySelector('#cancionTitulo');
+          if (t) t.textContent = (e.target.getVideoData && e.target.getVideoData().title) || 'Toca ▶ para escucharla';
+          e.target.playVideo();
+        },
         onStateChange: e => {
+          btn.textContent = e.data === SONANDO ? '⏸' : '▶';
+          btn.classList.toggle('sonando', e.data === SONANDO);
           if (e.data === 0) reanudarFondo();   // 0 = terminó la canción del regalo
           if (e.data === SONANDO && fondo && fondoSonando && fondo.pauseVideo) { fondo.pauseVideo(); fondoPausadoPorRegalo = true; }
         },
