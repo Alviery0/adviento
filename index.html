@@ -335,7 +335,7 @@ const ANIO = 2026;
 const HORA_ULTIMO_REGALO = 18;          // el 24 se abre a las 6 p. m. (pon 20 para las 8 p. m.)
 // Hora en que se abre cada día (hora Colombia, de 0 a 23). Formato  día: hora  separados por comas.
 // Ej: 8 = 8 a. m. · 12 = mediodía · 20 = 8 p. m. · 20.5 = 8:30 p. m. Los días que no estén aquí se abren a las 12 a. m.
-const HORAS_ESPECIALES = { 17: 22, 18: 21.25, 19: 15, 24: HORA_ULTIMO_REGALO };
+const HORAS_ESPECIALES = { 17: 22, 18: 21.25, 19: 9.25, 24: HORA_ULTIMO_REGALO };
 const horaDe = dia => HORAS_ESPECIALES[dia] || 0;
 const ANIVERSARIO = new Date(2019, 3, 5); // 5 de abril de 2019
 const CLAVE_VISTA_PREVIA = 'tuamorcito';  // abre la página con ?vista=tuamorcito para ver todo
