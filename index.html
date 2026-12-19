@@ -424,21 +424,17 @@ const REGALOS = [
   {
     dia: 18, icono: '🎤', color: '#c9b6f2', cinta: '#fdeef4',
     titulo: 'Navidad con tus idols',
-    cancion: '',
+    cancion: 'https://www.youtube.com/watch?v=pBuZEGYXA6E&t=82s',
+    pregunta: {
+      texto: '¿Qué día fuiste al concierto de BTS?',
+      opciones: ['28 de septiembre', '10 de octubre', '3 de octubre', '17 de octubre'],
+      correcta: '3 de octubre'
+    },
     html: `
-      <p>Ni Twice, ni Stray Kids, ni Ateez pudieron venir a cantarte en persona (les escribí pero me dejaron en visto jsdak), así que te armé esto:</p>
+      <p>Ni BTS, ni Stray Kids, ni Twice, ni Ateez pudieron venir a cantarte en persona (les escribí pero me dejaron en visto jsdak), pero sí te mandaron algo conmigo 🤭</p>
       ${foto('concierto.jpg', 'La army más bonita del concierto', 2)}
-      <ul class="lista">
-        <li><b>TWICE</b> · Merry &amp; Happy</li>
-        <li><b>TWICE</b> · What is Love?</li>
-        <li><b>Stray Kids</b> · Christmas EveL</li>
-        <li><b>Stray Kids</b> · Winter Falls</li>
-        <li><b>ATEEZ</b> · Wave</li>
-        <li><b>ATEEZ</b> · Eternal Sunshine</li>
-      </ul>
-      ${PLAYLIST_URL ? `<p style="text-align:center"><a class="link" href="${PLAYLIST_URL}" target="_blank" rel="noopener">▶ Abrir la playlist</a></p>` : ''}
       <div class="fisico">🎁 ¡Y hoy también hay regalo de verdad!
-        <span>Algo sencillito, pero hecho con mucho cariño para la fan número uno del k-pop.</span>
+        <span>Una pista: son dos, son chiquitos y vienen de parte de BTS y de Stray Kids 💜❤️. Para que la fan número uno del k-pop los lleve a todas partes. ¡Búscame para entregártelos!</span>
       </div>`
   },
   {
