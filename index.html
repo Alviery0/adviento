@@ -335,7 +335,7 @@ const ANIO = 2026;
 const HORA_ULTIMO_REGALO = 18;          // el 24 se abre a las 6 p. m. (pon 20 para las 8 p. m.)
 // Hora en que se abre cada día (hora Colombia, de 0 a 23). Formato  día: hora  separados por comas.
 // Ej: 8 = 8 a. m. · 12 = mediodía · 20 = 8 p. m. · 20.5 = 8:30 p. m. Los días que no estén aquí se abren a las 12 a. m.
-const HORAS_ESPECIALES = { 17: 22, 18: 21.25, 19: 9.25, 20:13, 24: HORA_ULTIMO_REGALO };
+const HORAS_ESPECIALES = { 17: 22, 18: 21.25, 19: 9.25, 20:13, 21:9.5, 24: HORA_ULTIMO_REGALO };
 const horaDe = dia => HORAS_ESPECIALES[dia] || 0;
 const ANIVERSARIO = new Date(2019, 3, 5); // 5 de abril de 2019
 const CLAVE_VISTA_PREVIA = 'tuamorcito';  // abre la página con ?vista=tuamorcito para ver todo
@@ -457,7 +457,7 @@ const REGALOS = [
   {
     dia: 20, icono: '🥋', color: '#9ec5f0', cinta: '#3f6fb5',
     titulo: 'Ascenso de cinturón',
-    cancion: '',
+    cancion: 'https://youtu.be/y1cBhJLNNXU',
     pregunta: {
       texto: '¿En qué ciudad fue nuestra primera competencia nacional juntos?',
       opciones: ['Paris', 'Seul jsakd', 'Caracas', 'Girardot🤙'],
@@ -484,7 +484,7 @@ const REGALOS = [
   {
     dia: 21, icono: '🧠', color: '#f5b8cf', cinta: '#c9b6f2',
     titulo: 'Formulación psicológica',
-    cancion: '',
+    cancion: 'https://www.youtube.com/watch?v=E3U-8OGLAug',
     html: `
       <div class="informe">
         <h3>Historia clínica N.º 05-04-2019</h3>
@@ -495,7 +495,7 @@ const REGALOS = [
           <dt>Síntomas</dt><dd>Sonrisa boba al ver sus mensajes, antojo constante de sus postres, taquicardia cuando ella se ríe.</dd>
           <dt>Diagnóstico</dt><dd>Enamoramiento crónico severo, de más de siete años de evolución.</dd>
           <dt>Tratamiento</dt><dd>Un beso y abrazos cada ocho horas.</dd>
-          <dt>Pronóstico</dt><dd>Incurable. El paciente manifiesta que no quiere curarse.</dd>
+          <dt>Pronóstico</dt><dd>Incurable. El paciente manifiesta que no quiere curarse ajskdj.</dd>
         </dl>
       </div>
       ${foto('psicologa-navi.jpg', 'La futura psicóloga y su asistente', -2)}
